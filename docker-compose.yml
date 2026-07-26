@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: booking_mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: mallick2005
+      MYSQL_DATABASE: hotel_db
+    # Initialize database schemas and data on startup
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmallick2005"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Redis Cache Service for temporary seat holds
+  redis:
+    image: redis:alpine
+    container_name: booking_redis
+    ports:
+      - "6379:6379"
+
+  # Java Concurrency Test App Service
+  app:
+    build: .
+    container_name: booking_app
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: hotel_db
+      DB_USER: root
+      DB_PASSWORD: mallick2005
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started

@@ -1,0 +1,18 @@
+# Maven target directory
+target/
+*.class
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+*.iws
+
+# Log files
+*.log
+
+# Docker database volumes (if any are saved locally)
+db_data/
+
+# OS specific files
+.DS_Store
+Thumbs.db
